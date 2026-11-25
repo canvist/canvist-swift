@@ -1050,7 +1050,8 @@ public protocol EditorProtocol: AnyObject, Sendable {
     func setMarkedText(text: String, selected: OffsetRange) throws  -> Bool
     
     /**
-     * The editor's text in `range`: text blocks joined by line feeds.
+     * The editor's text in `range`: text blocks joined by line feeds. A
+     * range that ends before it starts is empty.
      */
     func textIn(range: OffsetRange)  -> String
     
@@ -2068,7 +2069,8 @@ open func setMarkedText(text: String, selected: OffsetRange)throws  -> Bool  {
 }
     
     /**
-     * The editor's text in `range`: text blocks joined by line feeds.
+     * The editor's text in `range`: text blocks joined by line feeds. A
+     * range that ends before it starts is empty.
      */
 open func textIn(range: OffsetRange) -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
@@ -6313,7 +6315,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_canvist_ffi_checksum_method_editor_set_marked_text() != 25018) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_text_in() != 55560) {
+    if (uniffi_canvist_ffi_checksum_method_editor_text_in() != 51058) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_canvist_ffi_checksum_method_editor_text_length() != 58779) {
