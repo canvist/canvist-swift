@@ -703,25 +703,25 @@ public protocol EditorProtocol: AnyObject, Sendable {
     func toggleTaskAt(x: Float, y: Float) throws  -> Bool
     
     /**
-     * Integrate a v1 Yjs update from another peer. Updates may arrive in
+     * Integrate a binary CRDT update from another peer. Updates may arrive in
      * any order and more than once. Returns whether the document changed.
      */
     func applyUpdate(update: Data) throws  -> Bool
     
     /**
-     * Everything a peer at v1 `state_vector` is missing, as one v1 update.
+     * Everything a peer at `state_vector` is missing, as one binary delta.
      */
     func encodeDiff(stateVector: Data) throws  -> Data
     
     /**
-     * The whole shared state as one v1 update, to persist or to send to a
-     * joining peer.
+     * The whole shared state as one binary snapshot, to persist or to send to
+     * a joining peer.
      */
     func encodeState() throws  -> Data
     
     /**
-     * This editor's changes since the last call, as y-sync update messages
-     * for every connection.
+     * This editor's changes since the last call, as `canvist-sync` v1 update
+     * messages for every connection.
      */
     func flushSync() throws  -> [Data]
     
@@ -731,38 +731,37 @@ public protocol EditorProtocol: AnyObject, Sendable {
     func isShared()  -> Bool
     
     /**
-     * Replace the document with a shared one, joined from Yjs `state` (v1,
-     * as `encode_state` or `Y.encodeStateAsUpdate` returns) as yrs client
-     * `client_id`.
+     * Replace the document with a shared one, joined from encoded CRDT `state`
+     * (as [`Editor::encode_state`] returns) as non-zero peer `client_id`.
      */
     func join(state: Data, clientId: UInt64) throws 
     
     /**
-     * Handle one binary y-sync message, as y-websocket frames them. Send
-     * `reply` back on the connection it came from; a relaying peer also
-     * sends `broadcast` to its other connections.
+     * Handle one binary `canvist-sync` v1 message. Send `reply` back on the
+     * connection it came from; a relaying peer also sends `broadcast` to its
+     * other connections.
      */
     func receiveSync(message: Data) throws  -> SyncReply
     
     /**
-     * Start sharing the document as yrs client `client_id`, unique among
+     * Start sharing the document as non-zero peer `client_id`, unique among
      * peers: its content becomes the shared state others join from.
      */
     func share(clientId: UInt64) throws 
     
     /**
-     * The v1 state vector, which a peer answers with what this one lacks.
+     * The binary version vector, which a peer answers with what this one lacks.
      */
     func stateVector() throws  -> Data
     
     /**
-     * The y-sync message that starts a connection: sync step 1, asking
-     * the other side for what this editor lacks.
+     * The `canvist-sync` v1 message that starts a connection: sync step 1,
+     * asking the other side for what this editor lacks.
      */
     func syncStart() throws  -> Data
     
     /**
-     * Drain the v1 updates this editor's own changes produced, to send to
+     * Drain the binary updates this editor's own changes produced, to send to
      * every other peer.
      */
     func takeUpdates() throws  -> [Data]
@@ -1270,7 +1269,7 @@ open func toggleTaskAt(x: Float, y: Float)throws  -> Bool  {
 }
     
     /**
-     * Integrate a v1 Yjs update from another peer. Updates may arrive in
+     * Integrate a binary CRDT update from another peer. Updates may arrive in
      * any order and more than once. Returns whether the document changed.
      */
 open func applyUpdate(update: Data)throws  -> Bool  {
@@ -1284,7 +1283,7 @@ open func applyUpdate(update: Data)throws  -> Bool  {
 }
     
     /**
-     * Everything a peer at v1 `state_vector` is missing, as one v1 update.
+     * Everything a peer at `state_vector` is missing, as one binary delta.
      */
 open func encodeDiff(stateVector: Data)throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1297,8 +1296,8 @@ open func encodeDiff(stateVector: Data)throws  -> Data  {
 }
     
     /**
-     * The whole shared state as one v1 update, to persist or to send to a
-     * joining peer.
+     * The whole shared state as one binary snapshot, to persist or to send to
+     * a joining peer.
      */
 open func encodeState()throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1310,8 +1309,8 @@ open func encodeState()throws  -> Data  {
 }
     
     /**
-     * This editor's changes since the last call, as y-sync update messages
-     * for every connection.
+     * This editor's changes since the last call, as `canvist-sync` v1 update
+     * messages for every connection.
      */
 open func flushSync()throws  -> [Data]  {
     return try  FfiConverterSequenceData.lift(try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1335,9 +1334,8 @@ open func isShared() -> Bool  {
 }
     
     /**
-     * Replace the document with a shared one, joined from Yjs `state` (v1,
-     * as `encode_state` or `Y.encodeStateAsUpdate` returns) as yrs client
-     * `client_id`.
+     * Replace the document with a shared one, joined from encoded CRDT `state`
+     * (as [`Editor::encode_state`] returns) as non-zero peer `client_id`.
      */
 open func join(state: Data, clientId: UInt64)throws   {try rustCallWithError(FfiConverterTypeCanvistError_lift) {
         uniffiCallStatus in
@@ -1350,9 +1348,9 @@ open func join(state: Data, clientId: UInt64)throws   {try rustCallWithError(Ffi
 }
     
     /**
-     * Handle one binary y-sync message, as y-websocket frames them. Send
-     * `reply` back on the connection it came from; a relaying peer also
-     * sends `broadcast` to its other connections.
+     * Handle one binary `canvist-sync` v1 message. Send `reply` back on the
+     * connection it came from; a relaying peer also sends `broadcast` to its
+     * other connections.
      */
 open func receiveSync(message: Data)throws  -> SyncReply  {
     return try  FfiConverterTypeSyncReply_lift(try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1365,7 +1363,7 @@ open func receiveSync(message: Data)throws  -> SyncReply  {
 }
     
     /**
-     * Start sharing the document as yrs client `client_id`, unique among
+     * Start sharing the document as non-zero peer `client_id`, unique among
      * peers: its content becomes the shared state others join from.
      */
 open func share(clientId: UInt64)throws   {try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1378,7 +1376,7 @@ open func share(clientId: UInt64)throws   {try rustCallWithError(FfiConverterTyp
 }
     
     /**
-     * The v1 state vector, which a peer answers with what this one lacks.
+     * The binary version vector, which a peer answers with what this one lacks.
      */
 open func stateVector()throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1390,8 +1388,8 @@ open func stateVector()throws  -> Data  {
 }
     
     /**
-     * The y-sync message that starts a connection: sync step 1, asking
-     * the other side for what this editor lacks.
+     * The `canvist-sync` v1 message that starts a connection: sync step 1,
+     * asking the other side for what this editor lacks.
      */
 open func syncStart()throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeCanvistError_lift) {
@@ -1403,7 +1401,7 @@ open func syncStart()throws  -> Data  {
 }
     
     /**
-     * Drain the v1 updates this editor's own changes produced, to send to
+     * Drain the binary updates this editor's own changes produced, to send to
      * every other peer.
      */
 open func takeUpdates()throws  -> [Data]  {
@@ -3028,7 +3026,7 @@ public struct EditorChange: Equatable, Hashable {
      */
     public var dictation: Bool
     /**
-     * The document is shared and has Yjs updates waiting in
+     * The document is shared and has binary CRDT updates waiting in
      * [`Editor::take_updates`](crate::Editor::take_updates).
      */
     public var updates: Bool
@@ -3049,7 +3047,7 @@ public struct EditorChange: Equatable, Hashable {
          * Dictation's provisional text appeared, changed, or went.
          */dictation: Bool, 
         /**
-         * The document is shared and has Yjs updates waiting in
+         * The document is shared and has binary CRDT updates waiting in
          * [`Editor::take_updates`](crate::Editor::take_updates).
          */updates: Bool) {
         self.document = document
@@ -4050,7 +4048,7 @@ public func FfiConverterTypeRgba_lower(_ value: Rgba) -> RustBuffer {
 
 /**
  * What to send after [`Editor::receive_sync`](crate::Editor::receive_sync)
- * handled a y-sync message.
+ * handled a `canvist-sync` v1 message.
  */
 public struct SyncReply: Equatable, Hashable {
     /**
@@ -6138,37 +6136,37 @@ private let initializationResult: InitializationResult = {
     if (uniffi_canvist_ffi_checksum_method_editor_toggle_task_at() != 31182) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_apply_update() != 6870) {
+    if (uniffi_canvist_ffi_checksum_method_editor_apply_update() != 4514) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_encode_diff() != 34447) {
+    if (uniffi_canvist_ffi_checksum_method_editor_encode_diff() != 38046) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_encode_state() != 50618) {
+    if (uniffi_canvist_ffi_checksum_method_editor_encode_state() != 65025) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_flush_sync() != 4223) {
+    if (uniffi_canvist_ffi_checksum_method_editor_flush_sync() != 29560) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_canvist_ffi_checksum_method_editor_is_shared() != 9701) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_join() != 50495) {
+    if (uniffi_canvist_ffi_checksum_method_editor_join() != 36112) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_receive_sync() != 2884) {
+    if (uniffi_canvist_ffi_checksum_method_editor_receive_sync() != 13097) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_share() != 54912) {
+    if (uniffi_canvist_ffi_checksum_method_editor_share() != 21169) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_state_vector() != 9865) {
+    if (uniffi_canvist_ffi_checksum_method_editor_state_vector() != 45161) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_sync_start() != 5633) {
+    if (uniffi_canvist_ffi_checksum_method_editor_sync_start() != 12322) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_canvist_ffi_checksum_method_editor_take_updates() != 16452) {
+    if (uniffi_canvist_ffi_checksum_method_editor_take_updates() != 35333) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_canvist_ffi_checksum_method_editor_dictate() != 56701) {

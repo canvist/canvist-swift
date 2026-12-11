@@ -8,8 +8,8 @@ let package = Package(
   targets: [
     .binaryTarget(
       name: "CanvistFFI",
-      url: "https://github.com/canvist/canvist/releases/download/apple%2Fv0.2.2/CanvistFFI.xcframework.zip",
-      checksum: "ec594e3f178d35ae1e93c4e8fb7db3d2a53868890129f91da2dc7ec6c010d559"
+      url: "https://github.com/canvist/canvist/releases/download/apple%2Fv0.3.0/CanvistFFI.xcframework.zip",
+      checksum: "301668bb69106867c139784bbfbc8a7c599f601a0341e44687c16cdaa57287d6"
     ),
     .target(name: "Canvist", dependencies: ["CanvistFFI"]),
   ]
